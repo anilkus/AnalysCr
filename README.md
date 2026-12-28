@@ -6,7 +6,9 @@
 
 ## English
 
-A static site that reads live crypto data from Binance's open API and turns common technical indicators into a buy, sell or wait signal, showing why. No key or account needed. The interface is in Turkish.
+A static site that reads live crypto data from Binance's open API and turns common technical indicators into a buy, sell or wait signal, showing why. No key or account needed.
+
+The interface is in Turkish and English (`dil.js`); switch with the button or `?lang=en`.
 
 **Features**
 
@@ -23,7 +25,9 @@ A static site that reads live crypto data from Binance's open API and turns comm
 
 ## Deutsch
 
-Eine statische Seite, die Live-Kryptodaten aus der offenen Binance-API liest und gängige technische Indikatoren in ein Kauf-, Verkaufs- oder Wartesignal übersetzt, samt Begründung. Kein Schlüssel, kein Konto. Die Oberfläche ist auf Türkisch.
+Eine statische Seite, die Live-Kryptodaten aus der offenen Binance-API liest und gängige technische Indikatoren in ein Kauf-, Verkaufs- oder Wartesignal übersetzt, samt Begründung. Kein Schlüssel, kein Konto.
+
+Die Oberfläche gibt es auf Türkisch und Englisch (`dil.js`); Wechsel per Knopf oder `?lang=en`.
 
 **Funktionen**
 
@@ -40,7 +44,9 @@ Eine statische Seite, die Live-Kryptodaten aus der offenen Binance-API liest und
 
 ## Español
 
-Un sitio estático que lee datos de criptomonedas en directo de la API abierta de Binance y convierte indicadores técnicos comunes en una señal de compra, venta o espera, explicando el motivo. Sin clave ni cuenta. La interfaz está en turco.
+Un sitio estático que lee datos de criptomonedas en directo de la API abierta de Binance y convierte indicadores técnicos comunes en una señal de compra, venta o espera, explicando el motivo. Sin clave ni cuenta.
+
+La interfaz está en turco e inglés (`dil.js`); se cambia con el botón o con `?lang=en`.
 
 **Funciones**
 
@@ -58,6 +64,8 @@ Un sitio estático que lee datos de criptomonedas en directo de la API abierta d
 ## Türkçe
 
 Binance'in açık API'sinden canlı kripto verisi okuyan, yaygın teknik göstergeleri al, sat ya da bekle sinyaline çeviren ve nedenini gösteren statik bir site. Anahtar ya da üyelik gerekmez.
+
+Arayüz Türkçe ve İngilizce (`dil.js`); düğmeyle ya da `?lang=en` ile değişir.
 
 **Özellikler**
 

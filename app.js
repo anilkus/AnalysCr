@@ -83,13 +83,13 @@ async function loadCandles(symbol, interval, limit = 500) {
 function fmtPrice(p) {
   if (p == null || isNaN(p)) return '—';
   const d = p >= 1000 ? 2 : p >= 1 ? 3 : p >= 0.01 ? 5 : 8;
-  return p.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  return p.toLocaleString((EN ? 'en-GB' : 'tr-TR'), { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 const fmtPct = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
 function fmtBig(v) {
   if (v == null) return '—';
-  if (v >= 1e9) return (v / 1e9).toFixed(2) + ' Mr';
-  if (v >= 1e6) return (v / 1e6).toFixed(2) + ' Mn';
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + (EN ? 'B' : ' Mr');
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + (EN ? 'M' : ' Mn');
   if (v >= 1e3) return (v / 1e3).toFixed(1) + ' B';
   return v.toFixed(0);
 }
@@ -107,7 +107,7 @@ function chartOpts(el, h) {
     rightPriceScale: { borderColor: css('--line'), minimumWidth: 80 },
     timeScale: { borderColor: css('--line'), timeVisible: true, secondsVisible: false },
     crosshair: { mode: 0 },
-    localization: { locale: 'tr-TR', priceFormatter: fmtPrice },
+    localization: { locale: (EN ? 'en-GB' : 'tr-TR'), priceFormatter: fmtPrice },
   };
 }
 
@@ -116,8 +116,8 @@ function buildCharts() {
   if (charts) { charts.list.forEach(c => c.remove()); }
   const mainEl = $('#chart'), rsiEl = $('#rsiChart'), macdEl = $('#macdChart');
   const main = LW.createChart(mainEl, chartOpts(mainEl, mainEl.clientHeight));
-  const rsiC = LW.createChart(rsiEl, { ...chartOpts(rsiEl, rsiEl.clientHeight), localization: { locale: 'tr-TR' } });
-  const macdC = LW.createChart(macdEl, { ...chartOpts(macdEl, macdEl.clientHeight), localization: { locale: 'tr-TR', priceFormatter: v => v.toPrecision(3) } });
+  const rsiC = LW.createChart(rsiEl, { ...chartOpts(rsiEl, rsiEl.clientHeight), localization: { locale: (EN ? 'en-GB' : 'tr-TR') } });
+  const macdC = LW.createChart(macdEl, { ...chartOpts(macdEl, macdEl.clientHeight), localization: { locale: (EN ? 'en-GB' : 'tr-TR'), priceFormatter: v => v.toPrecision(3) } });
 
   const line = (chart, color, width = 1.5, extra = {}) => chart.addLineSeries({ color, lineWidth: width, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...extra });
   const s = {
@@ -173,7 +173,7 @@ function drawLevelLines(sig) {
   const s = charts.s.candle;
   srLines.forEach(l => s.removePriceLine(l));
   srLines = [
-    ...sig.sr.supports.slice(0, 2).map(l => s.createPriceLine({ price: l.price, color: css('--up'), lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: 'D' })),
+    ...sig.sr.supports.slice(0, 2).map(l => s.createPriceLine({ price: l.price, color: css('--up'), lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: EN ? 'S' : 'D' })),
     ...sig.sr.resistances.slice(0, 2).map(l => s.createPriceLine({ price: l.price, color: css('--down'), lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: 'R' })),
   ];
 }
@@ -367,7 +367,7 @@ async function runBacktest() {
     state.lastBacktest = { sym, iv, mum: c.length, strateji_getiri_yuzde: p1(r.ret), al_tut_getiri_yuzde: p1(r.holdRet), strateji_max_dusus_yuzde: p1(r.maxDD), al_tut_max_dusus_yuzde: p1(r.holdDD), islem: r.nTrades, karli_islem_yuzde: p1(r.winRate),
       etiket_sonrasi_10_mum: Object.fromEntries(Object.entries(ls).map(([l, s]) => [l, { adet: s.n, ort_degisim_yuzde: p1(s.avg), yukselme_orani_yuzde: p1(s.hit) }])) };
     const from = raws.findIndex(x => x);
-    const d = t => new Date(t * 1000).toLocaleDateString('tr-TR');
+    const d = t => new Date(t * 1000).toLocaleDateString((EN ? 'en-GB' : 'tr-TR'));
     const pct = v => `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%</span>`;
     out.innerHTML = `
       <p class="muted small-text">${esc(sym.replace(/USDT$/, ''))} · ${IV_LABEL[iv]} · ${d(c[from].time)} – ${d(c[c.length - 1].time)} · komisyon %0.1</p>
@@ -387,7 +387,7 @@ async function runBacktest() {
       </tbody></table></div>`;
     const el = $('#btChart');
     if (btChart) btChart.remove();
-    btChart = LightweightCharts.createChart(el, { ...chartOpts(el, el.clientHeight), localization: { locale: 'tr-TR', priceFormatter: v => ((v - 1) * 100).toFixed(0) + '%' } });
+    btChart = LightweightCharts.createChart(el, { ...chartOpts(el, el.clientHeight), localization: { locale: (EN ? 'en-GB' : 'tr-TR'), priceFormatter: v => ((v - 1) * 100).toFixed(0) + '%' } });
     btChart.addLineSeries({ color: css('--bb'), lineWidth: 1.5, priceLineVisible: false }).setData(r.curve.map(p => ({ time: p.time, value: p.hold })));
     btChart.addLineSeries({ color: css('--accent'), lineWidth: 2, priceLineVisible: false }).setData(r.curve.map(p => ({ time: p.time, value: p.strat })));
     btChart.timeScale().fitContent();
@@ -438,11 +438,11 @@ async function runScan() {
 // ---------- Yapay zeka yorumu ----------
 const BACKTEST_NOTE = 'Bu sitenin kural tabanlı sinyalleri 10 coinin 2023-2026 verisinde test edildi: etiketler kısa vadeli (10 mum) yönü anlamlı biçimde tahmin etmiyor (GÜÇLÜ AL sonrası ort. -%0.2, GÜÇLÜ SAT sonrası -%0.5). Asıl fayda düşüş trendinde piyasa dışında kalarak kaybı ve en büyük düşüşü yaklaşık yarıya indirmek; değerin çoğu MA200 trend filtresinden geliyor. Destek/direnç, Fibonacci, mum formasyonları ve hacim teste katkı sağlamadı.';
 
-const AI_SYSTEM = `Sen deneyimli ve temkinli bir kripto para teknik analistisin. Kullanıcıya Türkçe, sade ve dürüst bir yorum yaz.
+const AI_SYSTEM = `Sen deneyimli ve temkinli bir kripto para teknik analistisin. Kullanıcıya ${EN ? 'İngilizce' : 'Türkçe'}, sade ve dürüst bir yorum yaz.
 Sana bir coinin verisi ve bu sitenin kendi teknik analizi (göstergeler, kural tabanlı skor ve gerekçeleri, zaman dilimi uyumu, varsa geriye dönük test) JSON olarak verilecek. Kendi göstergeni hesaplamaya çalışma; verilen analizi yorumla.
 Önemli bağlam: ${BACKTEST_NOTE}
 Yanıt biçimi (Markdown, en fazla ~220 kelime):
-### Genel Görünüm
+${EN ? 'Başlıklar dahil her şeyi İngilizce yaz; AL / SAT / BEKLE yerine BUY / SELL / HOLD kullan. Başlıklar:\n' : ''}### Genel Görünüm
 ### Önemli Seviyeler (yalnızca verideki fiyatlardan)
 ### Senaryo (AL / SAT / BEKLE; giriş, zarar-kes, hedef)
 ### Riskler
@@ -458,8 +458,8 @@ Kurallar:
 - Bu yüzden ana trend (MA200, EMA20/50) ile kural tabanlı skor aynı yönü göstermiyorsa ya da zaman dilimleri çelişiyorsa BEKLE de.
 - Düşüş trendinde (fiyat MA200 altında) yalnızca aşırı satım gibi dönüş işaretlerine dayanarak AL deme.
 - "guven" 0-100 arası; bu sinyallerin yön tahmini zayıf olduğu için 70'i aşma.
-Yalnızca şu JSON'u döndür, başka metin yazma:
-{"karar":"AL|SAT|BEKLE","guven":0-100,"analist_tutarli":true|false,"analist_puani":1-10,"sorunlar":["..."],"gerekce":"2-3 cümle Türkçe","zarar_kes":sayı|null,"hedef":sayı|null}`;
+${EN ? '"gerekce" ve "sorunlar" metinlerini İngilizce yaz; "karar" alanı yine AL, SAT ya da BEKLE olsun.\n' : ''}Yalnızca şu JSON'u döndür, başka metin yazma:
+{"karar":"AL|SAT|BEKLE","guven":0-100,"analist_tutarli":true|false,"analist_puani":1-10,"sorunlar":["..."],"gerekce":"2-3 cümle ${EN ? 'İngilizce' : 'Türkçe'}","zarar_kes":sayı|null,"hedef":sayı|null}`;
 
 function buildPayload() {
   const c = state.candles, ind = TA.computeAll(c), sig = state.lastSignal || TA.signal(c, ind);
@@ -586,7 +586,7 @@ async function runAI() {
     } else {
       judgeHtml = verdictCard(ruleVerdict(), 'Hakem model şu an yanıt vermedi; bu karar sitenin kural tabanlı skorundan üretildi. Daha tutarlı hakem için ayarlardan ücretsiz bir Gemini anahtarı ekleyin.');
     }
-    out.innerHTML = `<h3 class="mini-h">Hakem kararı</h3>${judgeHtml}${analystHtml}<p class="muted small-text">${new Date().toLocaleTimeString('tr-TR')} · Yatırım tavsiyesi değildir.</p>`;
+    out.innerHTML = `<h3 class="mini-h">Hakem kararı</h3>${judgeHtml}${analystHtml}<p class="muted small-text">${new Date().toLocaleTimeString((EN ? 'en-GB' : 'tr-TR'))} · Yatırım tavsiyesi değildir.</p>`;
   } catch (e) {
     out.innerHTML = `<p class="err">Yapay zeka yanıt veremedi: ${esc(e.message || String(e))}</p><p class="small-text"><a href="#" class="ai-setup">Ayarlardan</a> ücretsiz bir Gemini ya da Groq anahtarı ekleyip tekrar deneyin.</p>`;
   } finally {

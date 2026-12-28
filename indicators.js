@@ -233,7 +233,7 @@
     };
   }
 
-  const fmt = v => v.toLocaleString('tr-TR', { maximumSignificantDigits: v >= 1000 ? 6 : 4 });
+  const fmt = v => v.toLocaleString(typeof EN !== 'undefined' && EN ? 'en-GB' : 'tr-TR', { maximumSignificantDigits: v >= 1000 ? 6 : 4 });
 
   // Varsayılan parametreler: tools/tune.mjs ile 10 coin × (4s, 1g) geçmişinde seçildi (bkz. BACKTEST.md).
   // Destek/direnç, formasyon ve hacim testte getiriye katkı sağlamadığı için ağırlıkları 0, yalnızca bilgi olarak gösteriliyor.
