@@ -576,7 +576,7 @@ function ruleVerdict() {
   const sorunlar = [];
   const mtf = Object.entries(state.mtf || {});
   const opp = mtf.filter(([, x]) => karar === 'AL' ? /SAT/.test(x.label) : karar === 'SAT' ? /AL/.test(x.label) : false);
-  if (opp.length) { sorunlar.push(`Ters yönde zaman dilimi: ${opp.map(([k, x]) => `${k} ${x.label}`).join(', ')}`); karar = 'BEKLE'; }
+  if (opp.length) { sorunlar.push(`Ters yönde zaman dilimi: ${opp.map(([k, x]) => `${k} ${cevir(x.label)}`).join(', ')}`); karar = 'BEKLE'; }
   if (karar === 'AL' && sig.regime === 'down') { sorunlar.push('Fiyat ana düşüş trendinde.'); karar = 'BEKLE'; }
   const guven = karar === 'BEKLE' ? Math.min(60, 30 + sorunlar.length * 10) : Math.min(70, Math.round(Math.abs(sig.score)));
   return {
