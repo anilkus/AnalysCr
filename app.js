@@ -438,11 +438,40 @@ async function runScan() {
 // ---------- Yapay zeka yorumu ----------
 const BACKTEST_NOTE = 'Bu sitenin kural tabanlı sinyalleri 10 coinin 2023-2026 verisinde test edildi: etiketler kısa vadeli (10 mum) yönü anlamlı biçimde tahmin etmiyor (GÜÇLÜ AL sonrası ort. -%0.2, GÜÇLÜ SAT sonrası -%0.5). Asıl fayda düşüş trendinde piyasa dışında kalarak kaybı ve en büyük düşüşü yaklaşık yarıya indirmek; değerin çoğu MA200 trend filtresinden geliyor. Destek/direnç, Fibonacci, mum formasyonları ve hacim teste katkı sağlamadı.';
 
-const AI_SYSTEM = `Sen deneyimli ve temkinli bir kripto para teknik analistisin. Kullanıcıya ${EN ? 'İngilizce' : 'Türkçe'}, sade ve dürüst bir yorum yaz.
+const BACKTEST_NOTE_EN = 'The rule-based signals of this site were tested on 2023-2026 data for 10 coins: the labels do not meaningfully predict the short-term (10 candle) direction (average -0.2% after STRONG BUY, -0.5% after STRONG SELL). The real benefit is staying out of downtrends, which cuts losses and maximum drawdown roughly in half; most of that comes from the MA200 trend filter. Support/resistance, Fibonacci, candle patterns and volume did not help.';
+
+const AI_SYSTEM_EN = `You are an experienced and cautious crypto technical analyst. Write a plain and honest comment IN ENGLISH ONLY.
+You will get the data of a coin and this site's own technical analysis (indicators, rule-based score with reasons, agreement across timeframes, a backtest if there is one) as JSON. The field names are in Turkish; do not copy Turkish words into your answer. Do not calculate your own indicators; comment on the given analysis.
+Important context: ${BACKTEST_NOTE_EN}
+Answer format (Markdown, at most ~220 words):
+### Overview
+### Key Levels (only prices from the data)
+### Scenario (BUY / SELL / HOLD; entry, stop loss, target)
+### Risks
+If indicators or timeframes conflict, say so clearly, and say HOLD if you are not sure. Do not invent news or events that are not in the data. Do not use words of certainty.
+In the last line, remind the reader in one sentence that this is not investment advice.`;
+
+const JUDGE_SYSTEM_EN = `You are a judge (LLM-as-judge). Compare the raw technical analysis data of a crypto coin with the comment of an AI analyst and give the final decision.
+Steps:
+1. Is the comment consistent with the data? Did it invent levels or events, misread indicators, or sound too certain? List the problems.
+2. Give the final decision from the raw data.
+Rules:
+- ${BACKTEST_NOTE_EN}
+- So if the main trend (MA200, EMA20/50) and the rule-based score do not point the same way, or the timeframes conflict, choose HOLD.
+- In a downtrend (price below MA200) do not choose BUY only because of reversal signs such as oversold.
+- "guven" (confidence) is 0-100; do not go above 70, because these signals predict direction poorly.
+Write all text values IN ENGLISH. Return only this JSON and nothing else:
+{"karar":"BUY|SELL|HOLD","guven":0-100,"analist_tutarli":true|false,"analist_puani":1-10,"sorunlar":["..."],"gerekce":"2-3 sentences in English","zarar_kes":number|null,"hedef":number|null}`;
+
+// İngilizce modda veri içindeki Türkçe açıklamaları da çevir (model veri diline kayıyor).
+const cevirVeri = o => typeof o === 'string' ? cevir(o) : Array.isArray(o) ? o.map(cevirVeri)
+  : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [cevir(k), cevirVeri(v)])) : o;
+
+const AI_SYSTEM = `Sen deneyimli ve temkinli bir kripto para teknik analistisin. Kullanıcıya Türkçe, sade ve dürüst bir yorum yaz.
 Sana bir coinin verisi ve bu sitenin kendi teknik analizi (göstergeler, kural tabanlı skor ve gerekçeleri, zaman dilimi uyumu, varsa geriye dönük test) JSON olarak verilecek. Kendi göstergeni hesaplamaya çalışma; verilen analizi yorumla.
 Önemli bağlam: ${BACKTEST_NOTE}
 Yanıt biçimi (Markdown, en fazla ~220 kelime):
-${EN ? 'Başlıklar dahil her şeyi İngilizce yaz; AL / SAT / BEKLE yerine BUY / SELL / HOLD kullan. Başlıklar:\n' : ''}### Genel Görünüm
+### Genel Görünüm
 ### Önemli Seviyeler (yalnızca verideki fiyatlardan)
 ### Senaryo (AL / SAT / BEKLE; giriş, zarar-kes, hedef)
 ### Riskler
@@ -458,8 +487,8 @@ Kurallar:
 - Bu yüzden ana trend (MA200, EMA20/50) ile kural tabanlı skor aynı yönü göstermiyorsa ya da zaman dilimleri çelişiyorsa BEKLE de.
 - Düşüş trendinde (fiyat MA200 altında) yalnızca aşırı satım gibi dönüş işaretlerine dayanarak AL deme.
 - "guven" 0-100 arası; bu sinyallerin yön tahmini zayıf olduğu için 70'i aşma.
-${EN ? '"gerekce" ve "sorunlar" metinlerini İngilizce yaz; "karar" alanı yine AL, SAT ya da BEKLE olsun.\n' : ''}Yalnızca şu JSON'u döndür, başka metin yazma:
-{"karar":"AL|SAT|BEKLE","guven":0-100,"analist_tutarli":true|false,"analist_puani":1-10,"sorunlar":["..."],"gerekce":"2-3 cümle ${EN ? 'İngilizce' : 'Türkçe'}","zarar_kes":sayı|null,"hedef":sayı|null}`;
+Yalnızca şu JSON'u döndür, başka metin yazma:
+{"karar":"AL|SAT|BEKLE","guven":0-100,"analist_tutarli":true|false,"analist_puani":1-10,"sorunlar":["..."],"gerekce":"2-3 cümle Türkçe","zarar_kes":sayı|null,"hedef":sayı|null}`;
 
 function buildPayload() {
   const c = state.candles, ind = TA.computeAll(c), sig = state.lastSignal || TA.signal(c, ind);
@@ -479,7 +508,7 @@ function buildPayload() {
     fibonacci: { yon: sig.fib.up ? 'yukselis' : 'dusus', seviyeler: sig.fib.levels.map(l => [l.ratio, r(l.price)]) },
     mum_formasyonlari: sig.patterns.map(p => p.name),
     zaman_dilimi_uyumu: Object.fromEntries(Object.entries(state.mtf).map(([k, v]) => [k, `${v.label} ${v.score}`])),
-    kural_tabanli_sinyal: { etiket: sig.label, skor: sig.score, rejim: sig.regime, esikler: { al: TA.DEFAULTS.buy, guclu_al: TA.DEFAULTS.strong }, gerekceler: sig.reasons.map(x => `${x.group}: ${x.text}`) },
+    kural_tabanli_sinyal: { etiket: sig.label, skor: sig.score, rejim: sig.regime, esikler: { al: TA.DEFAULTS.buy, guclu_al: TA.DEFAULTS.strong }, gerekceler: sig.reasons.map(x => `${cevir(x.group)}: ${cevir(x.text)}`) },
     bu_coin_geriye_donuk_test: state.lastBacktest && state.lastBacktest.sym === state.symbol && state.lastBacktest.iv === state.interval ? state.lastBacktest : null,
     son_mumlar_OHLCV: c.slice(-40).map(k => [new Date(k.time * 1000).toISOString().slice(0, 16), r(k.open), r(k.high), r(k.low), r(k.close), r(k.volume)]),
   };
@@ -564,20 +593,20 @@ async function runAI() {
   const out = $('#aiOut'), btn = $('#aiBtn');
   out.dataset.busy = '1'; btn.disabled = true;
   out.className = 'ai-out';
-  const data = '```json\n' + JSON.stringify(buildPayload()) + '\n```';
+  const data = '```json\n' + JSON.stringify(cevirVeri(buildPayload())) + '\n```';
   const label = r => `${PROVIDERS[r.provider].name} · ${r.model}`;
   try {
     out.innerHTML = '<p><span class="spinner"></span>1/2 · Analist model yorumluyor…</p>';
-    const a = await complete(cfg, AI_SYSTEM, 'Şu verileri yorumla:\n' + data);
+    const a = await complete(cfg, EN ? AI_SYSTEM_EN : AI_SYSTEM, (EN ? 'Comment on this data in English:\n' : 'Şu verileri yorumla:\n') + data);
     const analystHtml = `<h3 class="mini-h">Analist yorumu</h3>${md(a.text)}<p class="muted small-text">${esc(label(a))}</p>`;
     out.innerHTML = analystHtml + '<p><span class="spinner"></span>2/2 · Hakem model yorumu verilerle karşılaştırıyor…</p>';
     // Hakem mümkünse analistten farklı bir sağlayıcı olsun. Anahtarsız uç nokta art arda isteklerde yoğunlaşıyor; kısa bekle.
     if (a.provider === 'pollinations') await new Promise(r => setTimeout(r, 4000));
     let j = null, v = null;
     try {
-      j = await complete(cfg, JUDGE_SYSTEM + '\nYanıtın { ile başlayıp } ile bitsin; kod bloğu ya da açıklama ekleme.', `Ham veri:\n${data}\n\nAnalistin yorumu:\n<<<\n${a.text}\n>>>`, { json: true, exclude: a.provider });
+      j = await complete(cfg, EN ? JUDGE_SYSTEM_EN + '\nYour answer must start with { and end with }; no code block, no explanation.' : JUDGE_SYSTEM + '\nYanıtın { ile başlayıp } ile bitsin; kod bloğu ya da açıklama ekleme.', EN ? `Raw data:\n${data}\n\nThe analyst's comment:\n<<<\n${a.text}\n>>>` : `Ham veri:\n${data}\n\nAnalistin yorumu:\n<<<\n${a.text}\n>>>`, { json: true, exclude: a.provider });
       v = parseJSON(j.text);
-      if (v && typeof v.karar === 'string') v.karar = v.karar.toLocaleUpperCase('tr-TR').trim();
+      if (v && typeof v.karar === 'string') { v.karar = v.karar.toLocaleUpperCase('tr-TR').trim(); v.karar = { BUY: 'AL', SELL: 'SAT', HOLD: 'BEKLE' }[v.karar] || v.karar; }
     } catch (e) { console.warn('Hakem:', e.message); }
     let judgeHtml;
     if (v && v.karar) {

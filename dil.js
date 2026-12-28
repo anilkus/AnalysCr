@@ -2,6 +2,7 @@
    Dil seçimi (?lang=en|tr) anilkus.github.io altındaki bütün uygulamalarda ortaktır. */
 (()=>{
 const S={
+"Analist yorumu": "Analyst comment",
 "Kripto Sinyal | Anıl Kuş": "Crypto Signal | Anıl Kuş",
 "Kripto Sinyal": "Crypto Signal",
 "Canlı veri bağlantısı": "Live data connection",
@@ -221,7 +222,8 @@ const R=[[/^(GÜÇLÜ AL|GÜÇLÜ SAT|AL|SAT|BEKLE) ([+-]?[\d.]+)$/,"$1  $2"],
 [/^Hacim normal \(ortalamanın (\S+) katı\)\.$/,"Normal volume ($1 times the average)."],
 [/^(.*) formasyonu\.$/,"$1 pattern."],
 [/^(.*) \| Kripto Sinyal$/,"$1 | Crypto Signal"],
-[/^Stoch RSI %K (\S+), %D (\S+)$/,"Stoch RSI %K $1, %D $2"]];
+[/^Stoch RSI %K (\S+), %D (\S+)$/,"Stoch RSI %K $1, %D $2"],
+[/^(Pollinations \(anahtarsız\)|OpenRouter \(ücretsiz modeller\)) · (.*)$/,"$1 · $2"]];
 const q=new URLSearchParams(location.search).get('lang');let d=q==='en'||q==='tr'?q:null;
 try{if(d)localStorage.setItem('dil',d);else d=localStorage.getItem('dil')}catch(e){}
 const EN=window.EN=(d||((navigator.language||'tr').toLowerCase().startsWith('tr')?'tr':'en'))==='en';
@@ -234,7 +236,7 @@ const cevir=window.cevir=s=>{
   return v===null?s:s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0]};
 window.dilDegis=()=>{const y=EN?'tr':'en';try{localStorage.setItem('dil',y)}catch(e){}const u=new URL(location.href);u.searchParams.set('lang',y);location.href=u.href};
 const kur=()=>{const v=document.createElement('a');v.id='anilApps';v.href='https://anilkus.github.io/anilapps/';v.textContent='← Anıl Apps';const b=document.createElement('button');b.id='dilDugme';b.type='button';b.lang=EN?'tr':'en';b.textContent=EN?'Türkçe':'English';b.onclick=dilDegis;
-  b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9998;font:600 13px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.55);background:#111;color:#fff;cursor:pointer;width:auto;margin:0;letter-spacing:0;text-transform:none';v.style.cssText=b.style.cssText.replace(/right:\s*12px/,'left:12px')+';text-decoration:none';document.body.append(v,b)};
+  b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9998;font:600 13px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.55);background:#111;color:#fff;cursor:pointer;width:auto;margin:0;letter-spacing:0;text-transform:none';v.style.cssText=b.style.cssText.replace(/right:\s*12px/,'left:12px')+';text-decoration:none';document.body.append(v,b);if(document.documentElement.scrollHeight>innerHeight)document.body.style.paddingBottom=(parseFloat(getComputedStyle(document.body).paddingBottom)||0)+56+'px'};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',kur):kur();
 if(!EN)return;
 document.documentElement.lang='en';
